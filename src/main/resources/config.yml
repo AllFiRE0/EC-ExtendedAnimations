@@ -1,0 +1,135 @@
+# ============================================================================
+# ExtendedAnimations — global settings
+# ============================================================================
+# Every animation itself is configured in its profile file:
+#   ExcellentCrates/objects/animations/legacy_menu/<name>.yml
+#   ExcellentCrates/objects/animations/enhanced_world/<name>.yml
+# After editing any YAML run: /ecrates reload
+# ============================================================================
+settings:
+  enabled: true
+  debug: false
+  prefix: '&8[&6ExtendedAnimations&8] &7'
+
+  # Applied to all profiles unless the profile overrides the value.
+  defaults:
+    # Global fallback sounds. Empty sound name = disabled.
+    spin-sound: 'minecraft:block.note_block.banjo;0.6;1.0'
+    win-sound: 'minecraft:entity.firework_rocket.launch;0.8;1.0'
+    open-sound: 'minecraft:block.chest.open;0.7;1.0'
+    close-sound: 'minecraft:block.chest.close;0.7;1.0'
+
+    # Global fallback hologram (used by world animations and menus).
+    hologram:
+      enabled: false
+      lines:
+        - '&6&l%crate_name%'
+        - '&7%reward_name%'
+      line-gap: 0.3
+      y-offset: 1.4
+      scale: 1.0                # text scale of this hologram (profiles may override)
+      icon-scale: 1.0           # optional icon scale
+      billboard: CENTER
+      see-through: false
+      shadow: true
+      # AUTO supports & codes, &#RRGGBB and <...> MiniMessage tags at once.
+      color-mode: AUTO
+      # Configurable glow (CMI-style): separate colour for text and optional icon.
+      glow: false
+      glow-color: '#FFFF85'
+      icon-glow: false
+      icon-glow-color: '#FFFF85'
+      # Text backgrounds can look broken in front of the player's face.
+      background-enabled: false
+      background-color: [64, 0, 0, 0]
+      opacity: -1
+      update-ticks: 5
+      bob-enabled: false
+      bob-amplitude: 0.08
+      bob-speed: 0.15
+      spin-enabled: false
+      spin-speed: 2.0
+
+    # Global fallback menu settings.
+    menu:
+      title: '&6Opening &e%crate_name%&6...'
+      close-skip-ticks: 40
+      completion-pause: 40
+      simulate-real-chances: false
+
+# ============================================================================
+# Persistent hologram above every physical crate block.
+# Placeholders: %crate_name%, %random_item%, %item_name%, %reward_name%, %reward_id%, %chance%
+# The hologram is hidden while its crate is being opened and restored when the animation ends.
+# View distances are in blocks (the client multiplies view_range by 64).
+# ============================================================================
+block-hologram:
+  enabled: true              # permanent hologram above placed crate blocks
+  y_offset: 1.4              # blocks above the crate block (30% lower than the old 2.0)
+  use_center: true           # kept for compatibility; hologram is always block-centred
+  x_offset: 0.0              # fine-tuning from the block centre
+  z_offset: 0.0
+  hide_during_open: true     # hide while the crate opening animation runs
+  lines:
+    - '&6&l%crate_name%'
+    - '&e%random_item% &8| &7%chance%'
+    #- '&6&m                           &m&r'
+  line_gap: 0.22             # 30% smaller spacing between the two text lines
+  base_height: 0.0
+  text_scale: 0.77            # fallback scale; crate name is 10% larger than the old 0.70
+  # Per-line scales, top to bottom: crate name, random item | chance.
+  line_scales: [0.77, 0.308]  # name +10%; reward/chance +10% from the previous 0.28
+  # Y of the crate-name line when the reward line and icon are out of range.
+  # -0.088 = 40% more travel than line_gap (0.22 -> 0.308); more negative drops further.
+  collapsed_y_offset: -0.088
+  billboard: CENTER          # CENTER | VERTICAL | HORIZONTAL | FIXED_YAW_X | FIXED_YAW_Z
+  alignment: CENTER          # LEFT | CENTER | RIGHT
+  opacity: -1                # -1 = fully opaque text
+  background_color: [0, 0, 0, 0]  # [A, R, G, B]
+  see_through: true          # render through walls
+  shadow: true
+  # Legacy keys glow/glow_color still work; the split keys below override them.
+  glow: true
+  glow_color: '#FFAA00'
+  text_glow: true
+  text_glow_color: '#FFAA00'
+  item_glow: true
+  item_glow_color: '#FFAA00'
+  text_view_distance: 20     # fallback used for lines without an explicit distance
+  # Distances are per line, top to bottom: crate name, reward | chance.
+  line_view_distances: [20, 5]  # reward line disappears together with the item at 5 blocks
+  color_mode: AUTO
+
+  # Smooth appearance/disappearance of the random reward line and its icon.
+  # Fade starts at fade_view_distance and completes by line_view_distances[1]/item.view_distance.
+  fade_enabled: true
+  fade_in_ticks: 10            # 0.5 s to appear after returning
+  fade_out_ticks: 10           # 0.5 s to disappear after running away
+  fade_view_distance: 8        # blocks; must be larger than the detail view distance
+
+  item:
+    enabled: true
+    # Negative = below the text lines; the icon is drawn under the last line.
+    y_offset: -0.3
+    scale: 0.33            # icon size (0.55 was the previous value; 0.33 = 40% smaller)
+    transform: GUI
+    view_distance: 5         # the rotating prize only appears within 5 blocks
+
+  change_seconds: 2          # new random reward every 2 seconds (alias: change_ticks)
+  refresh_ticks: 20          # rescan placed crate blocks
+  hide_fallback_ticks: 600   # safety restore if no animation-end hook fires (30 s)
+
+  # Per-crate overrides. Keys are crate ids (e.g. ominous-donate).
+  crates: {}
+  # crates:
+  #   ominous-donate:
+  #     enabled: true
+  #     lines:
+  #       - '&6&l%crate_name%'
+  #       - '&e%reward_name% &8| &7%chance%'
+
+messages:
+  no-crate-name: '&7Unknown crate'
+  selection-hint: '&7Click rewards to select, then confirm.'
+  selection-limit: '&cYou already selected the maximum amount.'
+  selection-confirm: '&aSelection confirmed!'

@@ -1,0 +1,26 @@
+name: ExtendedAnimations
+main: ru.lqdfire.ecanimations.ExtendedAnimationsPlugin
+version: '1.0.0'
+author: LQDFIRE
+description: Fully configurable legacy + modern crate opening animations for ExcellentCrates 7.2.0
+api-version: 1.21
+depend:
+  - nightcore
+loadbefore:
+  - ExcellentCrates
+commands:
+  eadiag:
+    description: Shows ExtendedAnimations block-hologram diagnostics
+    usage: /eadiag
+    permission: extendedanimations.debug
+  eareload:
+    description: Reloads ExtendedAnimations config and rebuilds block holograms
+    usage: /eareload
+    permission: extendedanimations.reload
+permissions:
+  extendedanimations.debug:
+    description: Allows viewing addon diagnostics
+    default: op
+  extendedanimations.reload:
+    description: Allows reloading ExtendedAnimations
+    default: op
